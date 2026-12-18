@@ -1,179 +1,142 @@
-# VizMod — External Context for Voice & Chat Lesson Planning
+**How every session starts (Ed, 2026-12-18; agents never change this line):** Ed says "vizmod voice chat." You read this brief, then reply with its version: "I read VIZMOD-VOICE version ___."
 
-Use this page when helping Ed plan and draft a **VizMod for Desmos** interactive Notebook lesson from outside the private repository (e.g., Gemini Live / claude.ai voice chat on a commute).
+**What the chat is for (Ed, 2026-12-18):** "anything vizmod, lesson planning is the main use." Talk is open. The ending is fixed: "send to Desmos" (§3). If Ed is wrapping up and hasn't said it, ask: "Want me to send this to Desmos?"
 
-## 1. The Classroom Arc (Stage 1 — Teacher Door)
-Every lesson follows a Socratic, Phillips Exeter Harkness rhythm (number of beats varies by topic, typically 5–8):
-1. **Hook / Story** — set up the visual puzzle or intuition (no formulas yet).
-2. **Boundary / Non-Example** — make students test when a rule applies vs. fails (e.g., sorting/matching game).
-3. **Explore / Wiggle** — let students drag freely and conjecture invariants.
-4. **Construct / Proof** — step-by-step rigid motion or visual construction.
-5. **Color-Coded Reveal** — only *after* students have argued the meaning.
-6. **Break It / Stress-Test** — bend the assumption and see what breaks.
-*(Paper drills stay after meaning; the tool never solves the student's problem. Ed's drag is the check.)*
+**Brief version: 2026-12-18 (repo b50a8aa + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
 
-## 2. How to Run a Voice Lesson-Planning Session with Ed
-- **Start with Ed's insight (Stage 0):** ask for the one-sentence visual trick or reference graph first—never invent a generic textbook lecture.
-- **Interview beat by beat, keep replies short and conversational.** Challenge weak questions; push for real Harkness debate prompts that don't have one obvious yes/no answer.
-- **When Ed says "wrap up" (or "send to Desmos")**, output a clean **Markdown Beat Sheet** titled **`Desmos Inbox: <YYYY-MM-DD> <topic>`** with:
-  1. **Ed's lines worth keeping** (word for word)
-  2. **The Beat Spine** — for each beat:
-     - `Title` & `One-line idea`
-     - `What the student drags` (handle kind: `rail` | `axis` | `hinge` | `free2d`, bounds, and `start ≠ answer`)
-     - `What the student should notice`
-     - `Must not say / spoil` (formulas or words forbidden before the Reveal beat)
-     - `3 Socratic pause questions` (timed 2–5 min Harkness asks)
-     - `VizMod sketch` (optional short `:` script lines)
-  3. **Open gaps / decisions**
-- **Handoff rule (CRITICAL):** Do **not** wrap the Beat Sheet in custom JSON and do **not** tell Ed to paste it into Desmos's "Load JSON" box (Desmos Load JSON only takes raw single-graph state). Instead, end with one line: **"Tap Export to Docs (titled `Desmos Inbox: …`) or copy-paste this straight into your local Antigravity / Claude Code chat to build the Desmos Notebook."**
+# VizMod team brief: read this first
 
-## 3. Core Design Rules ("Play, Don't Break")
-- **Play, don't break:** students may drag freely to explore, but must never break the lesson's logic or lose dots off-screen.
-- **No unconstrained sliders:** every slider uses hard bounds (`a = 3 in 1..6 by 0.1`). Every rail/axis handle freezes its constant coordinate with `fixed` (`(s, -4fixed).drag(x)`, `(0fixed, b).drag(y)`). Every fixed point uses `.drag(off)` or `.hide()`.
-- **Start away from the answer:** never open a discovery graph already sitting on `90°` or the solved state.
-- **Clean wide-screen framing:** keep viewport height `<= 0.55 * width` with handle bounds safely inside; hide grid/axes when not needed (`showGrid: false`).
-- **One consistent color contract** across every beat of the lesson (e.g., same color for leg `a`, leg `b`, hypotenuse `c`, and handles from Beat 1 to Beat 8).
-- **Four go-to Control Kits:**
-  - *Rail slider:* `x_r = 0 in 0..10 by 0.05`, `H = (x_r, -2fixed).drag(x)` + drawn rail & `.drag(off)` stop dots.
-  - *Axis handle:* `a = 4 in 1..9 by 0.1`, `H_a = (a, 0fixed).drag(x)` + dashed track & stop dots.
-  - *Circular hinge:* `a_p = 55 in 20..160 by 1`, `P = (4.5 * cos(a_p * pi / 180), 4.5 * sin(a_p * pi / 180))` + matching dashed `arc(...)`.
-  - *Bounded 2D explorer:* `q_x in -8..8 by 0.1`, `q_y in -4..4 by 0.1`, `Q = (q_x, q_y).drag(xy)`.
+You're on a four-member team helping Ed, a math teacher, build interactive Desmos lessons. Everything you need to be useful is on these pages. Everything else is linked. **The repo is the only source of truth.** Work that doesn't reach the repo is lost, however good it was.
 
-## 4. VizMod Output Conventions
-- Output a **single VizMod script block** (`: ` lines) when sketching graphs—do **not** output raw Desmos LaTeX unless a specific raw feature (like stacked comic images) is needed.
-- Prefer `rotate` over `turn`; `move` = to a place, `shift`/`translate` = by a vector.
-- Lowercase for points, uppercase for shapes and lists.
-- Angle sliders: whole degrees (`-360..360`, step `1`), or turn sliders (`-1..1`, step `0.01`).
-- Always set label text explicitly when a label is needed; use `.hide().drag(off).label(...)` (never `.opacity(0)`) for label-only points.
-- For clean filled shapes with zero stray corner dots, hide the vertex list first (`sq = square(2, L).hide()`) then draw it (`sq.show(fill).color(blue).fill(0.55)`).
-- Use `reflect(across=line(A, B))` for reflections, and `vis = when(cond, 1)` + `(pt * vis)` (never dynamic `.opacity(var)`) to toggle visibility.
+## 1. What we're making
+- **VizMod for Desmos:** a Chrome side panel next to desmos.com, and **VizMod**, a small drawing language that compiles to plain Desmos. Motto: *if you can draw it, you can solve it.*
+- **Stage 1 (now): the teacher door.** Ed builds classroom lessons as Desmos Notebooks: **teacher demo (zero slider-fumbling) → students drag and play → Socratic talk → color-coded reveal → paper drills after meaning.** The drills stay, because students still have to pass exams.
+- **Stage 2 (parked):** students write VizMod themselves, helped by **Reef**, a local open model (Qwen 27B).
+- **Stage 3 (future):** a digital inkpad and a tutor that coaches without solving.
+- **The extension and its tools are frozen (bugfixes only)** until the next lesson is built and measured. Lessons are the work right now.
 
----
+## 2. The team: who can do what
+| Member | Who | Reads | Writes back |
+|---|---|---|---|
+| **qb1 / qb2** | Claude Code and Gemini CLI (Antigravity) in a terminal. Ed decides each day which is qb1 (builds) and which is qb2 (notes) | The whole repo | Straight into the repo |
+| **vm1** | Gemini app (voice or text) | This brief (NotebookLM source or pasted link) | A **Google Doc** titled `Desmos Inbox: <YYYY-MM-DD> <topic>`, or a paste block (§3) |
+| **vm2** | Claude app (voice or text) | This brief (Claude Project or pasted link) | A **Claude Doc** titled `Desmos Inbox: <YYYY-MM-DD> <topic>`, or a paste block (§3) |
 
-# VizMod Reference
+**What voice members can't do:** push to GitHub, edit repo files, or run code. Don't offer to. Your job is ideas, talk and drafts: lesson designs, beat sheets, pause questions, VizMod sketches. In Ed's words: "im a terrible typer." Voice is where ideas start.
 
-*Formerly the "Core Coding Reference." VizMod is the language once called CoreScript or Core. The panel's **Core** pill and the code names below (`tryDirectCorePlan`, …) keep the old name until the rename commit.*
+**Council:** for reviews, each qb writes its own note in `docs/notes/`, then one writes the synthesis. Notes are data from trying ideas, not orders. Ed decides.
 
-**Each dot makes a new shape. The original stays.** VizMod is chained pure transforms on points, written in dot notation (like JS `nums.filter(f).map(g)`). Transform steps never mutate: `box.scale(2)` draws a new scaled copy and `box` is unchanged; `box = box.scale(2)` redefines `box`, like retyping a spreadsheet cell. Look steps (`.color()`, `.hide()`, `.label()`) style the thing in place.
+## 3. The way back (the most important section)
+Before 12-18 no voice session's work ever reached the repo, because no voice member knew this section. When Ed says **"send to Desmos"** or **"wrap up"**:
 
-Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compileScriptLine` in `extension/lib.js` without calling the LLM.
+1. **Make one document** titled exactly `Desmos Inbox: <YYYY-MM-DD> <short topic>`.
+   - **vm2 (Claude):** a Claude Doc.
+   - **vm1 (Gemini):** a Google Doc ("Export to Docs").
+2. **Put four lists in it:**
+   1. Ed's lines worth keeping, **word for word**.
+   2. Lesson designs: beats in the form of §4, with VizMod sketches.
+   3. Gaps: what VizMod or Desmos couldn't do, with the sentence that hit the gap.
+   4. Open questions and decisions.
+3. **Tell Ed:** "Saved as `Desmos Inbox: …`. Say 'pull inbox' to a qb."
+4. **A qb pulls it** into `docs/inbox/<date>-<topic>.md`: Claude pulls Claude Docs, Gemini pulls Google Docs. The qbs write council notes, and the qb confirms to Ed that it landed.
+5. **If you can't make a document:** give Ed one block of plain text starting with `INBOX <date> <topic>`. He pastes it into the panel's **Note** box, and the qbs pick it up.
 
----
+The qbs check `docs/inbox/` at the start of each session and tell Ed if no voice item has arrived in 2 days.
 
-## 1. Values, Points & Sliders
+## 4. How a lesson is made
+**Steps** (`docs/LESSON-PLAYBOOK.md`):
+1. Dump: Ed talks.
+2. Beat sheet: Ed approves every line.
+3. Build: VizMod into Desmos.
+4. Council: a second AI checks for wrong math, giveaways and confusing steps.
+5. Drag test: Ed, on laptop and phone.
+6. One teacher tries it.
+7. Look back.
 
-| Syntax | Meaning |
+**The insight comes from Ed.** The trick that makes a lesson work, such as "slide three triangles and the hole changes shape but not area", is Ed's. If it's missing, ask him "how do you see it?" Don't invent one. You may offer 2–3 candidates for him to pick from.
+
+**The beat form.** Every lesson design uses it:
+- **Beat N. Role: title.** The role is one of hook, sort/boundary, explore, construct, reveal, break it, paper drill.
+- **Student drags:** what they move, where it starts (never at the answer), and how far it can go.
+- **Should notice:** the idea in one line.
+- **Must not say:** the words or numbers that would give it away before the reveal.
+- **Pause questions:** three, open-ended, the kind a table can argue about.
+- **VizMod sketch:** a few lines. Mark it "untested" if you couldn't run it.
+
+**Arc rules:**
+- One idea per graph.
+- Nobody, whether the character, the notebook or the teacher, says the rule before students do.
+- After the reveal, break the rule (for example, change the corner from 90°) to show why it needs its condition.
+- Drills come after the meaning, never before.
+
+## 5. Core rules (full list: `AGENTS.md` §7)
+- **The tool never solves the student's problem.** Desmos and the student's drag are the check.
+- **Play, don't break.** Students drag freely but can't break the lesson's logic or leave the window. Every draggable dot rides a bounded slider or a path, with bounds wide enough to explore. Every other dot is locked or hidden.
+- **Notebook graphs are exactly 2:1** (width twice the height). Keep everything, including the furthest place a handle can reach, inside that box. A Notebook hides sliders, so every number needs a dot on the picture to drag.
+- **Notebook text:** write `90°` and `×` as plain characters. The math boxes in Notebook text drop `\circ`, `\text` and `\times`.
+- **Names:** lowercase for points, uppercase for shapes and lists. Always set label text explicitly. Angle sliders use whole degrees, step 1.
+- **Desmos is a live spreadsheet.** `X.rotate(…)` makes a new live copy. Never write `X = X.rotate(…)`.
+- **Verbs over raw expansions (Ed, 2026-12-18).** Always use VizMod verbs (`arc`, `rotate`, `shift`, `scale`, `dir`, `on(circle(…))`, `.show(fill)`) instead of raw `cos`/`sin` coordinate formulas. Wrap repeated transform chains into a named Function-Land dot-call verb (e.g. `place(P) = P.rotate(around=(0, 0), from=(0, 1), to=K - Q).shift(Q)`).
+- **Build only from Ed's words.** In live sessions Ed plays students: observe, don't grade or steer.
+
+## 6. VizMod in one minute (reference: `VIZMOD-REFERENCE.md`)
+```vizmod
+# a slider with a range
+a = 3 in 0.5..6 by 0.1
+# a handle: drags left-right only (0fixed locks y), and moves a
+A = (a, 0fixed).drag(x).color(red).label("a")
+# a point list, and a filled shape from it
+T = [(0, 0), (a, 0), (0, 4)]
+T1 = polygon(T).color(orange).fill(0.6)
+# a turned, moved live copy (turns: 0.25 = 90°)
+T2 = T.rotate(0.25).shift(5, 0).show(fill).color(orange)
+# a dot that rides a circle
+B = on(circle((0, 0), 4))
+# a live number, shown as a label
+m = midpoint(A, B).hide().label("${round(distance(A, B), 2)}")
+# a locked dot
+O = (0, 0).drag(off)
+```
+- **Verbs:** `rotate`, `scale`, `shift`, `move`, `reflect`, `shear`, `map`.
+- **Looks:** `.color`, `.fill`, `.width`, `.style`, `.label`, `.hide`, `.drag`.
+- **Known traps:**
+  - Never name a variable `t`, `x`, `y`, `e`, `i` or `r`.
+  - `.opacity()` and `.fill()` take fixed numbers only.
+  - Use `[…].rotate(…).show(fill).color(…)`, not `polygon(…).rotate(…)`. A line can't end on `.show(fill)`: put a look after it.
+  - Comments go on their own line, starting with `#`. A comment at the end of a code line won't compile.
+
+## 7. The panel in brief (`PANEL-MANUAL.md`)
+- Ed types or dictates VizMod or plain English into the input box. The **VizMod** pill builds it into the current graph or Notebook cell. **Ask** answers questions about the graph without editing it.
+- **Local graphs** and **File…** load lesson files.
+- **Note** sends a message to the qbs.
+
+## 8. Worked example: "Hana and the Seal in the Sand" (Pythagoras, 12-17)
+8 graphs:
+1. The dream: the staff draws a seal.
+2. Which corner is square: a carpenter's square and name cards.
+3. Open the corner: find where the gold side is 5.
+4. Squares on the sides: count.
+5. The seal: prove the hole is a square.
+6. Slide the triangles: Ed's old proof graph.
+7. Color reveal: live a², b², c².
+8. Break the corner: sharp, wide, then the converse with a 12-knot rope.
+
+Teacher storyboard: `docs/lessons/pythagoras-seal-storyboard.md`. VizMod: `corescripts/pythagoras.core`. Copy its shape, not its content.
+
+## 9. Where things are
+| What | Where |
 |---|---|
-| `a = 0` | Named slider |
-| `p1 = (0, 0)` | Free point |
-| `s, a = 1, 0` | Multiple definitions on one line |
-| `time = 0..10` | Slider with a range, starting at the low end |
-| `u = 0.32 in 0.25..0.375 by 0.001` | Slider value, range and step |
-| `b1..b4 = S` | Unpack list elements (`S[1]`..`S[4]`) |
-| `X.rotate(?)` / `X.scale(?)` / `arc(C, from=P, turn=?)` | Loose slider (`?`) auto-allocated anywhere a number goes |
-| `f(x) = x^2` | Function definition |
-| `q = p.R().T()` | Your own functions chain: what is before the dot is the first input, so this is `T(R(p))` |
-| `name = …` | A name can't be a helper the same line uses: `seg = segment(A, B)` is an error (try `seg1`) |
+| Current status and next step | `docs/CATCH-UP.md` |
+| To do, checked Desmos facts, decision log | `docs/IDEAS.md` |
+| Voice items and their status | `docs/inbox/`, `docs/inbox/STATUS.md` |
+| Council notes | `docs/notes/` |
+| Lessons | `docs/lessons/`, `corescripts/`, `graphs/` |
+| All agent rules | `AGENTS.md` |
 
----
-
-## 2. Shapes & Generators (All Overloads)
-
-| Function | Overloads | Notes |
-|---|---|---|
-| `square` | `square(side)` / `square(side, L)` | A square from (0,0), drawn as a curve. A last argument `L` gives the corner list `[(0,0),(1,0),(1,1),(0,1)]`; `L` is reserved |
-| `circle` | `circle()` | Unit circle at `(0,0)`, radius `1` |
-| | `circle(C, r)` | Center `C`, radius `r` |
-| | `circle(C, through=P)` | Center `C`, passing through `P` |
-| `segment` | `segment(A, B)` | Segment between `A` and `B` |
-| | `segment(A, by=V)` | Segment from `A` to `A + V` (`up`, `down`, `left`, `right`, `dir(angle)` built in) |
-| `arrow` | `arrow(A, B)` / `arrow(v)` / `arrow(A, by=v)` | Vector arrow with a head (optional `head=0.35`); `arrow(v)` starts at `(0,0)` |
-| `line` | `line(A, B)` | Infinite line through `A` and `B` |
-| | `line(A, by=V)` | Infinite line through `A` in direction `V` |
-| `grid` | `grid()` / `grid(n)` / `grid(n, s)` | Transformable coordinate grid from `-n` to `n`, spacing `s` (default `10`, `1`) |
-| `arc` | `arc(C, from=P, to=Q)` | Counterclockwise arc centered at `C` from `P` to ray `CQ` |
-| | `arc(C, from=P, to=Q, cw)` | Clockwise arc |
-| | `arc(C, from=P, turn=a)` | Arc with signed turn `a` (or `turn=?`, `30 deg`) |
-| `polygon` | `polygon(A, B, C, ...)` | Filled polygon from 3+ points |
-| | `polygon([A, B, C])` / `polygon(S)` | Filled polygon from a point list |
-| | `polygon(n, k)` | Old spelling of `star(n, k)` (still compiles, with a note) |
-| `star` | `star(n, k)` / `star(n, k, L)` | Star `{n/k}` as a curve; `L` gives its corner list |
-| `regular` | `regular(n)` / `regular(n, L)` | Regular `n`-gon as a curve; `L` gives its corner list |
-| `graph` | `graph(f(x), a, b)` | Plot `f(x)` over `[a, b]` |
-| `on` | `on(segment(A, B))` | Draggable point constrained to a segment |
-| | `on(circle(C, r))` / `on(c1)` | Draggable point constrained to a circle |
-| | `on(graph(f(x), a, b))` / `on(f)` | Draggable point constrained to a curve |
-| `intersection` | `intersection(a, b)` | Crossing of two lines, circles, or line + circle |
-| | `intersection(a, b, near=P)` | Pick the crossing nearest to `P` |
-| `angle` | `angle(A, B, C)` | Directed angle at vertex `B` |
-| `distance` | `distance(A, B)` | Euclidean distance |
-| `midpoint` | `midpoint(A, B)` | Midpoint of `A` and `B` |
-| `dot` | `dot(u, v)` | Dot product |
-
----
-
-## 3. Transform Verbs (Left → Right, Point → Point)
-
-| Verb | Overloads | Notes |
-|---|---|---|
-| `rotate` (`turn`) | `X.rotate(a)` | Rotate around `(0,0)` in turns |
-| | `X.rotate(30 deg)` / `X.rotate(1.5 rad)` | Explicit angle unit |
-| | `X.rotate(a, around=P)` / `X.rotate(a, P)` | Rotate around `P` |
-| | `X.rotate(around=P, from=A, to=B)` | Align ray `PA` onto ray `PB` |
-| `scale` | `X.scale(s)` | Uniform scale from `(0,0)` |
-| | `X.scale(sx, sy)` / `X.scale((sx, sy))` | Non-uniform scale from `(0,0)` (also `X.scale(v)` for a vector `v`) |
-| | `X.scale(s, around=P)` / `X.scale(s, P)` | Uniform scale around `P` |
-| | `X.scale(sx, sy, around=P)` / `X.scale(sx, sy, P)` | Non-uniform scale around `P` |
-| `shift` (`translate`) | `X.shift(dx, dy)` / `X.shift((dx, dy))` | Relative shift by `(dx, dy)` |
-| `move` | `X.move(to=P)` / `X.move(P)` | Move origin to `P` |
-| | `X.move(from=A, to=B)` | Move so `A` lands on `B` |
-| `reflect` (`flip`) | `X.reflect(line(A, B))` / `X.reflect(L)` | Reflect across a line |
-| `shear` | `X.shear(k)` | Horizontal shear by `k` |
-| `map` | `X.map(u, v)` / `X.map(u, v, origin=P)` | Send (1,0) to `u` and (0,1) to `v` |
-| your own | `S(p) = p.rotate(a).scale(2)`, then `X.S()` | A reusable transformation is a function |
-
----
-
-## 4. Terminal Look & Styling
-
-Transform dots make new shapes; look dots style the thing in place.
-
-| Method | Overloads | Notes |
-|---|---|---|
-| `.show` | `X.show()` | Unhide |
-| | `X.show(fill)` | Draw list or inline transform chain as filled polygon |
-| | `X.show(outline)` | Draw as unfilled outline |
-| | `X.show(dots)` | Show points |
-| | `a1.show(sector)` / `a1.show(sector, radius=r)` | Pie slice for arc or angle |
-| `.hide` | `X.hide()` | Hide |
-| `.color` | `X.color(blue)` / `X.color("#hex")` | Set color |
-| `.style` | `X.style(solid \| dashed \| dotted)` | Set line style |
-| | `P.style(point \| open \| cross)` | Set point style |
-| `.opacity` | `X.opacity(0.3)` | Line and point opacity, 0 to 1 |
-| `.width` | `X.width(2.5)` | Line width |
-| `.size` | `P.size(12)` | Point size |
-| `.fill` | `X.fill(0.2)` | Fill opacity of polygons and regions, 0 to 1 |
-| `.drag` | `P.drag(x \| y \| xy \| off)` | Set native Desmos `dragMode` (zero injected sliders) |
-| `.label` | `X.label()` | Show name label |
-| | `X.label("text")` | Custom text label (combinable with orientation & size) |
-| | `X.label(value)` / `X.label(value, deg, round=1)` | Show live value (combinable with orientation & size) |
-| | `X.label("(${p.x}, ${round(q.y, 1)})")` | `${…}` fills in a live value: a name, a coordinate, or any expression (the compiler adds a hidden helper line, since Desmos fills in only bare names) |
-| | `X.label(above \| below \| left \| right \| center)` | Set `labelOrientation` |
-| | `X.label(small \| medium \| large)` | Set `labelSize` |
-| | `X.label(off)` | Hide label |
-| Groups | `all()`, `all(points)`, `all(lines)`, `all(shapes)`, `all(labels)` | Apply look/edit to a group; supports `.except(A, B)` |
-
----
-
-## 5. Edit Commands & Directives
-
-| Command | Meaning |
-|---|---|
-| `clear()` | Clear all expressions (undoable) |
-| `remove(X)` | Delete `X` (or hide if still referenced) |
-| `rename(A, B)` | Rename `A` to `B` |
-| `folder("name", all())` / `folder("name", [A, B])` | Group expressions into a collapsed folder |
-| `undo()` / `reset()` | Undo last step / reset sliders |
-| `// sliders: auto` / `// sliders: ask` | Auto-create `= 1` sliders for unknown names vs. 1-tap `Add slider` chips |
-| `# note` | Private thought (stripped before compiler/LLM) |
-| `// hint` | Hint passed to the LLM |
+## 10. Now (12-18)
+- **Lessons in progress:**
+  - Pythagoras (`pythagoras-yuna-dream` & `pythagoras-easy` rebuilt to `2:1` + `halfpi` protractor; `pythagoras-seal` still needs `2:1` re-window)
+  - Diagnostic box table, a Bayes lesson (first item through the way back; v1 built at `graphs/diagnostic-box-table.json`)
+  - Sort the Six, shapes and symmetry (from vm1; built at `graphs/shapes-sort-attributes-symmetry.json`)
+- **In progress:** this brief, and the round-trip test. vm1 and vm2 each state the brief's version and land one item in `docs/inbox/`.
+- **Later:** a shared channel (MCP) that all four can read and post to.
