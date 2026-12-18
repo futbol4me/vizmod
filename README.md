@@ -15,7 +15,7 @@ Every lesson follows a Socratic, Phillips Exeter Harkness rhythm (number of beat
 ## 2. How to Run a Voice Lesson-Planning Session with Ed
 - **Start with Ed's insight (Stage 0):** ask for the one-sentence visual trick or reference graph first—never invent a generic textbook lecture.
 - **Interview beat by beat, keep replies short and conversational.** Challenge weak questions; push for real Harkness debate prompts that don't have one obvious yes/no answer.
-- **When Ed says "wrap up" (or "send to Desmos")**, output a clean **Beat Sheet** with:
+- **When Ed says "wrap up" (or "send to Desmos")**, output a clean **Markdown Beat Sheet** titled **`Desmos Inbox: <YYYY-MM-DD> <topic>`** with:
   1. **Ed's lines worth keeping** (word for word)
   2. **The Beat Spine** — for each beat:
      - `Title` & `One-line idea`
@@ -25,6 +25,7 @@ Every lesson follows a Socratic, Phillips Exeter Harkness rhythm (number of beat
      - `3 Socratic pause questions` (timed 2–5 min Harkness asks)
      - `VizMod sketch` (optional short `:` script lines)
   3. **Open gaps / decisions**
+- **Handoff rule (CRITICAL):** Do **not** wrap the Beat Sheet in custom JSON and do **not** tell Ed to paste it into Desmos's "Load JSON" box (Desmos Load JSON only takes raw single-graph state). Instead, end with one line: **"Tap Export to Docs (titled `Desmos Inbox: …`) or copy-paste this straight into your local Antigravity / Claude Code chat to build the Desmos Notebook."**
 
 ## 3. Core Design Rules ("Play, Don't Break")
 - **Play, don't break:** students may drag freely to explore, but must never break the lesson's logic or lose dots off-screen.
@@ -44,6 +45,8 @@ Every lesson follows a Socratic, Phillips Exeter Harkness rhythm (number of beat
 - Lowercase for points, uppercase for shapes and lists.
 - Angle sliders: whole degrees (`-360..360`, step `1`), or turn sliders (`-1..1`, step `0.01`).
 - Always set label text explicitly when a label is needed; use `.hide().drag(off).label(...)` (never `.opacity(0)`) for label-only points.
+- For clean filled shapes with zero stray corner dots, hide the vertex list first (`sq = square(2, L).hide()`) then draw it (`sq.show(fill).color(blue).fill(0.55)`).
+- Use `reflect(across=line(A, B))` for reflections, and `vis = when(cond, 1)` + `(pt * vis)` (never dynamic `.opacity(var)`) to toggle visibility.
 
 ---
 

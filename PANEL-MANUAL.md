@@ -1,11 +1,11 @@
-# VizMod for Desmos — Side Panel Manual (v0.58)
+# VizMod for Desmos — Side Panel Manual (v0.5801)
 
 A quick reference for every bar, button, toggle, and menu in the Chrome side panel.
 
 ---
 
 ## 1. Top Bar
-- **Status dot + version badge (`v0.58`)**: Shows connection state to the active Desmos tab.
+- **Status dot + version badge (`v0.5801`)**: Shows connection state to the active Desmos tab.
 - **Undo / Redo** (`↶` / `↷`): Steps backward/forward through graph changes made by the panel.
 - **🖼 (Add image)**: Opens the image dialog to add an image expression from a URL, clipboard paste (`⌘V`), or file.
 - **Guide** (`?` shortcut): Toggles the quick VizMod cheat-sheet drawer below the input box.
@@ -16,12 +16,12 @@ A quick reference for every bar, button, toggle, and menu in the Chrome side pan
 
 ## 2. Tab Status & Local Graphs Bar
 - **Tab badge + Copy link**: Shows the current Desmos page type/ID and copies its share or `/view` link.
-- **Local graphs…**: Lists `.json` files in `graphs/` (served by `npm run live`). Selecting one loads it.
+- **Local graphs (`host`)…**: Lists `.json` files in `graphs/` from whichever Mac is set in **☰ → Settings → Remote Agent & Live Bridge → Bridge URL** (`this Mac` when set to `Local (127.0.0.1)` with `npm run live` running here, or `m1air` when set to Tailscale). Hover the dropdown to see the exact URL.
   - By default, if the current tab is already a saved Desmos URL, loading opens a **fresh blank tab** so you don't accidentally overwrite your saved doc.
-- **Versions…**: Appears when a local graph has archived versions in `graphs/`; lets you roll back to an earlier snapshot.
-- **Clean file** *(checkbox, appears when a local graph is selected)*: When checked, **Save to Desmos** publishes the untouched `.json` file from `graphs/` (keeping tickers/sliders at `0` even if you played with the tab).
-- **↻**: Refreshes the `Local graphs…` list and reloads the selected graph.
-- **Replace current** *(checkbox)*: When checked, selecting a file from `Local graphs…` loads it into the **current** Desmos tab (keeping its URL) instead of opening a fresh blank tab. Use this when you want to overwrite an existing Desmos URL and hit **Save** in Desmos.
+- **File…**: Opens Finder directly on **this Mac** to load any `.json` graph or Notebook file (e.g. `~/desmos-copilot/graphs/*.json`) — works with **no bridge and no `npm run live`**.
+- **Versions…**: Appears when a graph selected from `Local graphs` has archived versions; lets you roll back to an earlier snapshot.
+- **Clean file** *(checkbox, appears when a `Local graphs` file is selected)*: When checked, **Save to Desmos** publishes the untouched `.json` file from `graphs/` (keeping tickers/sliders at `0` even if you played with the tab).
+- **Replace current** *(checkbox)*: When checked, loading via `Local graphs…` or `File…` replaces the **current** Desmos tab (keeping its URL) instead of opening a fresh blank tab. Use this when you want to overwrite an existing Desmos URL and hit **Save** in Desmos.
 - **filename…** *(text box)*: Name used by **Save local** and **Save to Desmos**.
 - **Save local**: Saves the current Desmos state to `graphs/<filename>.json` (and archives a version).
 - **Save to Desmos**: Opens a fresh blank Desmos tab and saves a brand-new copy under `<filename>` (never overwrites).
