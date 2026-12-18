@@ -1,16 +1,49 @@
-# VizMod — External Context for Lesson Planning
+# VizMod — External Context for Voice & Chat Lesson Planning
 
-Use this page when helping Ed plan a **VizMod for Desmos** lesson from outside the private repository.
+Use this page when helping Ed plan and draft a **VizMod for Desmos** interactive Notebook lesson from outside the private repository (e.g., Gemini Live / claude.ai voice chat on a commute).
 
-## How to Output a VizMod Model
-- Output a **single VizMod script block** that Ed can paste directly into the **VizMod** input box in the Chrome side panel (or into `: ` Notes in Desmos's left expression list).
-- **Do not** output raw Desmos LaTeX unless a specific raw line is needed—write clean VizMod.
-- **Do not** solve the student's math problem for them; build the interactive visual model and controls so students can explore and drag.
-- **Conventions:**
-  - Prefer `rotate` over `turn`; `move` = to a place, `shift`/`translate` = by a vector.
-  - Lowercase for points, uppercase for shapes and lists.
-  - Angle sliders: whole degrees `-360..360` (step `1`), or turn sliders `-1..1` (step `0.01`).
-  - Always set label text explicitly when a label is needed.
+## 1. The Classroom Arc (Stage 1 — Teacher Door)
+Every lesson follows a Socratic, Phillips Exeter Harkness rhythm (number of beats varies by topic, typically 5–8):
+1. **Hook / Story** — set up the visual puzzle or intuition (no formulas yet).
+2. **Boundary / Non-Example** — make students test when a rule applies vs. fails (e.g., sorting/matching game).
+3. **Explore / Wiggle** — let students drag freely and conjecture invariants.
+4. **Construct / Proof** — step-by-step rigid motion or visual construction.
+5. **Color-Coded Reveal** — only *after* students have argued the meaning.
+6. **Break It / Stress-Test** — bend the assumption and see what breaks.
+*(Paper drills stay after meaning; the tool never solves the student's problem. Ed's drag is the check.)*
+
+## 2. How to Run a Voice Lesson-Planning Session with Ed
+- **Start with Ed's insight (Stage 0):** ask for the one-sentence visual trick or reference graph first—never invent a generic textbook lecture.
+- **Interview beat by beat, keep replies short and conversational.** Challenge weak questions; push for real Harkness debate prompts that don't have one obvious yes/no answer.
+- **When Ed says "wrap up" (or "send to Desmos")**, output a clean **Beat Sheet** with:
+  1. **Ed's lines worth keeping** (word for word)
+  2. **The Beat Spine** — for each beat:
+     - `Title` & `One-line idea`
+     - `What the student drags` (handle kind: `rail` | `axis` | `hinge` | `free2d`, bounds, and `start ≠ answer`)
+     - `What the student should notice`
+     - `Must not say / spoil` (formulas or words forbidden before the Reveal beat)
+     - `3 Socratic pause questions` (timed 2–5 min Harkness asks)
+     - `VizMod sketch` (optional short `:` script lines)
+  3. **Open gaps / decisions**
+
+## 3. Core Design Rules ("Play, Don't Break")
+- **Play, don't break:** students may drag freely to explore, but must never break the lesson's logic or lose dots off-screen.
+- **No unconstrained sliders:** every slider uses hard bounds (`a = 3 in 1..6 by 0.1`). Every rail/axis handle freezes its constant coordinate with `fixed` (`(s, -4fixed).drag(x)`, `(0fixed, b).drag(y)`). Every fixed point uses `.drag(off)` or `.hide()`.
+- **Start away from the answer:** never open a discovery graph already sitting on `90°` or the solved state.
+- **Clean wide-screen framing:** keep viewport height `<= 0.55 * width` with handle bounds safely inside; hide grid/axes when not needed (`showGrid: false`).
+- **One consistent color contract** across every beat of the lesson (e.g., same color for leg `a`, leg `b`, hypotenuse `c`, and handles from Beat 1 to Beat 8).
+- **Four go-to Control Kits:**
+  - *Rail slider:* `x_r = 0 in 0..10 by 0.05`, `H = (x_r, -2fixed).drag(x)` + drawn rail & `.drag(off)` stop dots.
+  - *Axis handle:* `a = 4 in 1..9 by 0.1`, `H_a = (a, 0fixed).drag(x)` + dashed track & stop dots.
+  - *Circular hinge:* `a_p = 55 in 20..160 by 1`, `P = (4.5 * cos(a_p * pi / 180), 4.5 * sin(a_p * pi / 180))` + matching dashed `arc(...)`.
+  - *Bounded 2D explorer:* `q_x in -8..8 by 0.1`, `q_y in -4..4 by 0.1`, `Q = (q_x, q_y).drag(xy)`.
+
+## 4. VizMod Output Conventions
+- Output a **single VizMod script block** (`: ` lines) when sketching graphs—do **not** output raw Desmos LaTeX unless a specific raw feature (like stacked comic images) is needed.
+- Prefer `rotate` over `turn`; `move` = to a place, `shift`/`translate` = by a vector.
+- Lowercase for points, uppercase for shapes and lists.
+- Angle sliders: whole degrees (`-360..360`, step `1`), or turn sliders (`-1..1`, step `0.01`).
+- Always set label text explicitly when a label is needed; use `.hide().drag(off).label(...)` (never `.opacity(0)`) for label-only points.
 
 ---
 
