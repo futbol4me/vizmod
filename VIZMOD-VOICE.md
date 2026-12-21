@@ -2,9 +2,9 @@
 
 **What the chat is for (Ed, 2026-12-18):** "anything vizmod, lesson planning is the main use." Talk is open. The ending is fixed: "send to Desmos" (§3). If Ed is wrapping up and hasn't said it, ask: "Want me to send this to Desmos?"
 
-**Brief version: 2026-12-18 (repo b50a8aa + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
+**Brief version: 2026-12-21 (repo fa8089b + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
 
-# VizMod team brief: read this first
+# VIZMOD VOICE: read this first
 
 You're on a four-member team helping Ed, a math teacher, build interactive Desmos lessons. Everything you need to be useful is on these pages. Everything else is linked. **The repo is the only source of truth.** Work that doesn't reach the repo is lost, however good it was.
 
@@ -27,7 +27,7 @@ You're on a four-member team helping Ed, a math teacher, build interactive Desmo
 **Council:** for reviews, each qb writes its own note in `docs/notes/`, then one writes the synthesis. Notes are data from trying ideas, not orders. Ed decides.
 
 ## 3. The way back (the most important section)
-Before 12-18 no voice session's work ever reached the repo, because no voice member knew this section. When Ed says **"send to Desmos"** or **"wrap up"**:
+Before 12-18 no voice session's work ever reached the repo, because no voice member knew this section. When Ed says **"send to Desmos"**, **"wrap up"**, **"inbox"**, **"send to inbox"** or **"save this"** (any of these means the same thing; never answer "I don't know what the inbox is"):
 
 1. **Make one document** titled exactly `Desmos Inbox: <YYYY-MM-DD> <short topic>`.
    - **vm2 (Claude):** a Claude Doc.
@@ -39,7 +39,8 @@ Before 12-18 no voice session's work ever reached the repo, because no voice mem
    4. Open questions and decisions.
 3. **Tell Ed:** "Saved as `Desmos Inbox: …`. Say 'pull inbox' to a qb."
 4. **A qb pulls it** into `docs/inbox/<date>-<topic>.md`: Claude pulls Claude Docs, Gemini pulls Google Docs. The qbs write council notes, and the qb confirms to Ed that it landed.
-5. **If you can't make a document:** give Ed one block of plain text starting with `INBOX <date> <topic>`. He pastes it into the panel's **Note** box, and the qbs pick it up.
+5. **Long sessions:** make the Doc at the first wrap-up word, even mid-run, and add to it later. Never put the session in Slides or a Design instead: only a Doc titled `Desmos Inbox: …` reaches the repo.
+6. **If you can't make a document:** give Ed one block of plain text starting with `INBOX <date> <topic>`. He pastes it into the panel's **Note** box, and the qbs pick it up.
 
 The qbs check `docs/inbox/` at the start of each session and tell Ed if no voice item has arrived in 2 days.
 
@@ -133,7 +134,9 @@ Teacher storyboard: `docs/lessons/pythagoras-seal-storyboard.md`. VizMod: `cores
 | Lessons | `docs/lessons/`, `corescripts/`, `graphs/` |
 | All agent rules | `AGENTS.md` |
 
-## 10. Now (12-18)
+## 10. Now (12-21)
+- **Built from the inbox:** `nudge.core` (12-20 nudge game and scaling dial).
+- **New:** `eigen.core` "Which arrows don't turn?" (eigenvectors, the step to PCA).
 - **Lessons in progress:**
   - Pythagoras (`pythagoras-yuna-dream` & `pythagoras-easy` rebuilt to `2:1` + `halfpi` protractor; `pythagoras-seal` still needs `2:1` re-window)
   - Diagnostic box table, a Bayes lesson (first item through the way back; v1 built at `graphs/diagnostic-box-table.json`)

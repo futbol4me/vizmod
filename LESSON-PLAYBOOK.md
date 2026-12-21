@@ -12,6 +12,7 @@ Change this page after every lesson. Turn a step into a skill only once it has w
 | 5. Drag test | Ed drags every graph, on laptop and phone | Ed would use it in class | |
 | 6. One teacher | Someone else tries it | Their notes are written down | |
 | 7. Look back | What was slow, what was redone, what to standardize | This page is updated | |
+| 8. Reef harvest | Claude turns the lesson into Reef's prompt: 2–4 turn-sized examples in `extension/cheatsheet.json` (Ed's typed words when the live log has them), new AGENTS.md rules as `defaults`, test `expect`s that break a rule rewritten. Bench before and after (`node tools/run-core-cases.js --out logs/bench/<date>-<lesson>.json`); drop an example if the score falls | Cheatsheet `version` is today; IDEAS.md Log has the before/after score | |
 
 ## Already standard
 - Graph layers: "vizmod prompt:" note, ": " VizMod lines, Desmos (`tools/chalktalk/build.js`).
