@@ -16,6 +16,7 @@ Change this page after every lesson. Turn a step into a skill only once it has w
 
 ## Already standard
 - Graph layers: "vizmod prompt:" note, ": " VizMod lines, Desmos (`tools/chalktalk/build.js`).
+- Notebook source of truth: edit in the panel (**Save local** → `graphs/<name>.json`) or via `tools/nb-cell.js`; no new per-lesson `sections.js` / `build.js` folders.
 - Build never solves the student's problem. Ed's drag is the check.
 
 ## Slow or redone so far (from 2026-12-13)

@@ -2,7 +2,7 @@
 
 **What the chat is for (Ed, 2026-12-18):** "anything vizmod, lesson planning is the main use." Talk is open. The ending is fixed: "send to Desmos" (§3). If Ed is wrapping up and hasn't said it, ask: "Want me to send this to Desmos?"
 
-**Brief version: 2026-12-21 (repo fa8089b + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
+**Brief version: 2026-12-22 (repo 0f5cacb).** If Ed says there's a newer one, ask him to refresh your copy before you work.
 
 # VIZMOD VOICE: read this first
 
@@ -11,9 +11,9 @@ You're on a four-member team helping Ed, a math teacher, build interactive Desmo
 ## 1. What we're making
 - **VizMod for Desmos:** a Chrome side panel next to desmos.com, and **VizMod**, a small drawing language that compiles to plain Desmos. Motto: *if you can draw it, you can solve it.*
 - **Stage 1 (now): the teacher door.** Ed builds classroom lessons as Desmos Notebooks: **teacher demo (zero slider-fumbling) → students drag and play → Socratic talk → color-coded reveal → paper drills after meaning.** The drills stay, because students still have to pass exams.
-- **Stage 2 (parked):** students write VizMod themselves, helped by **Reef**, a local open model (Qwen 27B).
+- **Stage 2 (parked):** students write VizMod themselves, helped by **Reef**, a local open model (Qwen4-35B-A3B).
 - **Stage 3 (future):** a digital inkpad and a tutor that coaches without solving.
-- **The extension and its tools are frozen (bugfixes only)** until the next lesson is built and measured. Lessons are the work right now.
+- **Freeze lifted (v0.61–v0.64, 2026-12-20) & VizMod rename done (2026-12-22):** VizMod scripts live in `vizmod/*.vizmod` (`.core` is retired), and notebooks live in `graphs/<name>.json`.
 
 ## 2. The team: who can do what
 | Member | Who | Reads | Writes back |
@@ -73,11 +73,13 @@ The qbs check `docs/inbox/` at the start of each session and tell Ed if no voice
 ## 5. Core rules (full list: `AGENTS.md` §7)
 - **The tool never solves the student's problem.** Desmos and the student's drag are the check.
 - **Play, don't break.** Students drag freely but can't break the lesson's logic or leave the window. Every draggable dot rides a bounded slider or a path, with bounds wide enough to explore. Every other dot is locked or hidden.
-- **Notebook graphs are exactly 2:1** (width twice the height). Keep everything, including the furthest place a handle can reach, inside that box. A Notebook hides sliders, so every number needs a dot on the picture to drag.
+- **Notebook graphs are exactly 2:1** (width twice the height). Keep everything, including the furthest place a handle can reach, inside that box. A Notebook hides the expression list, so every control the reader should move must be rendered: either a draggable dot/rail on the graph (`on(circle(…))`, `on(arc(…))`, `.drag(x|y)`) or a `slider-cell` wired right under the graph.
+- **Panel-first (Ed, 2026-12-22):** Once a notebook is saved to `graphs/<name>.json` via **Save local**, that JSON is the single source of truth (edited in the panel with **Sync Notes** or by qbs via `tools/nb-cell.js`). No new per-lesson `sections.js` / `build.js` folders.
+- **Math first, styling second (Ed, 2026-12-19):** Split every VizMod script into a clean pure-math block on top and a styling overlay below (`.color()`, `.size()`, `.label()`, `.drag()`, `.hide()`, `.show(fill)`).
 - **Notebook text:** write `90°` and `×` as plain characters. The math boxes in Notebook text drop `\circ`, `\text` and `\times`.
-- **Names:** lowercase for points, uppercase for shapes and lists. Always set label text explicitly. Angle sliders use whole degrees, step 1.
-- **Desmos is a live spreadsheet.** `X.rotate(…)` makes a new live copy. Never write `X = X.rotate(…)`.
-- **Verbs over raw expansions (Ed, 2026-12-18).** Always use VizMod verbs (`arc`, `rotate`, `shift`, `scale`, `dir`, `on(circle(…))`, `.show(fill)`) instead of raw `cos`/`sin` coordinate formulas. Wrap repeated transform chains into a named Function-Land dot-call verb (e.g. `place(P) = P.rotate(around=(0, 0), from=(0, 1), to=K - Q).shift(Q)`).
+- **Names:** lowercase for points, uppercase for shapes and lists. Always set label text explicitly. Angle sliders use whole degrees, step 1 (no units on sliders — put `deg`/`rad` on `rotate(a deg)`).
+- **Desmos is a live spreadsheet.** `X.rotate(…)` makes a new live copy. Never write `X = X.rotate(…)`. Use `.rotate(…)`, never `.turn()`.
+- **Verbs over raw expansions (Ed, 2026-12-18).** Always use VizMod verbs (`arc`, `rotate`, `shift`, `scale`, `dir`, `on(circle(…))`, `on(arc(…))`, `.show(fill)`) instead of raw `cos`/`sin` coordinate formulas. Wrap repeated transform chains into a named Function-Land dot-call verb (e.g. `place(P) = P.rotate(around=(0, 0), from=(0, 1), to=K - Q).shift(Q)`).
 - **Build only from Ed's words.** In live sessions Ed plays students: observe, don't grade or steer.
 
 ## 6. VizMod in one minute (reference: `VIZMOD-REFERENCE.md`)
@@ -98,12 +100,13 @@ m = midpoint(A, B).hide().label("${round(distance(A, B), 2)}")
 # a locked dot
 O = (0, 0).drag(off)
 ```
-- **Verbs:** `rotate`, `scale`, `shift`, `move`, `reflect`, `shear`, `map`.
-- **Looks:** `.color`, `.fill`, `.width`, `.style`, `.label`, `.hide`, `.drag`.
+- **Verbs:** `rotate`, `scale`, `shift`, `move`, `reflect`, `shear`, `map`, `arrow`, `paper(x=…, y=…, grid=on|off)`.
+- **Looks:** `.color`, `.fill`, `.width`, `.style`, `.label`, `.hide`, `.drag`, `.onClick`, `.show(fill|outline|sector)`.
 - **Known traps:**
-  - Never name a variable `t`, `x`, `y`, `e`, `i` or `r`.
+  - Never name a variable `t`, `x`, `y`, `e`, `i`, `r` or `L` (implicit equations like `x^2 + y^2 = 4` are OK).
   - `.opacity()` and `.fill()` take fixed numbers only.
-  - Use `[…].rotate(…).show(fill).color(…)`, not `polygon(…).rotate(…)`. A line can't end on `.show(fill)`: put a look after it.
+  - Use `[…].rotate(…).show(fill)` (or `T = polygon(…)`), not `polygon(…).rotate(…)`.
+  - No units on sliders (`a = 30 in -180..180 by 1`, then `rotate(a deg)`). `.turn()` is removed — use `.rotate()`.
   - Comments go on their own line, starting with `#`. A comment at the end of a code line won't compile.
 
 ## 7. The panel in brief (`PANEL-MANUAL.md`)
@@ -122,7 +125,7 @@ O = (0, 0).drag(off)
 7. Color reveal: live a², b², c².
 8. Break the corner: sharp, wide, then the converse with a 12-knot rope.
 
-Teacher storyboard: `docs/lessons/pythagoras-seal-storyboard.md`. VizMod: `corescripts/pythagoras.core`. Copy its shape, not its content.
+Teacher storyboard: `docs/lessons/pythagoras-seal-storyboard.md`. VizMod: `vizmod/pythagoras.vizmod`. Copy its shape, not its content.
 
 ## 9. Where things are
 | What | Where |
@@ -131,7 +134,7 @@ Teacher storyboard: `docs/lessons/pythagoras-seal-storyboard.md`. VizMod: `cores
 | To do, checked Desmos facts, decision log | `docs/IDEAS.md` |
 | Voice items and their status | `docs/inbox/`, `docs/inbox/STATUS.md` |
 | Council notes | `docs/notes/` |
-| Lessons | `docs/lessons/`, `corescripts/`, `graphs/` |
+| Lessons | `docs/lessons/`, `vizmod/`, `graphs/` |
 | All agent rules | `AGENTS.md` |
 
 ## 10. Now (12-21)

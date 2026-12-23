@@ -107,11 +107,11 @@ remove(X)
 
 ## 3. Real Examples to Study (Easiest → Deepest)
 
-1. **[ladder.core](../corescripts/ladder.core)** *(25 lines)* — Sliders, `drag(x)`, `segment`, `midpoint`, hidden reveal `circle`.
-2. **[why-matrices.core](../corescripts/why-matrices.core)** *(~55 lines)* — Preset buttons (`onClick`), live basis vectors, matrix intuition.
-3. **[nudge.core](../corescripts/nudge.core)** *(3 graphs)* — Coordinate-search nudge game with `shift`, `onClick` Step button, path trail, and math-first / styling-second layout.
-4. **[pythagoras.core](../corescripts/pythagoras.core)** — Multi-beat geometric proof using reusable Function-Land verbs and `.show(fill)`.
-5. **[arrows-first.core](../corescripts/arrows-first.core)** — Stage 1 Vector Lesson with list broadcasting and reveal folders.
+1. **[ladder.vizmod](../vizmod/ladder.vizmod)** *(25 lines)* — Sliders, `drag(x)`, `segment`, `midpoint`, hidden reveal `circle`.
+2. **[why-matrices.vizmod](../vizmod/why-matrices.vizmod)** *(~55 lines)* — Preset buttons (`onClick`), live basis vectors, matrix intuition.
+3. **[nudge.vizmod](../vizmod/nudge.vizmod)** *(3 graphs)* — Coordinate-search nudge game with `shift`, `onClick` Step button, path trail, and math-first / styling-second layout.
+4. **[pythagoras.vizmod](../vizmod/pythagoras.vizmod)** — Multi-beat geometric proof using reusable Function-Land verbs and `.show(fill)`.
+5. **[arrows-first.vizmod](../vizmod/arrows-first.vizmod)** — Stage 1 Vector Lesson with list broadcasting and reveal folders.
 
 ---
 
@@ -126,6 +126,6 @@ remove(X)
 
 ## 5. How to Practice Right Now
 
-1. Open any `# ===== Graph` section in [nudge.core](../corescripts/nudge.core) or [ladder.core](../corescripts/ladder.core) and paste it into the side panel's **VizMod/Core** box (0 ms, no model call).
+1. Open any `# ===== Graph` section in [nudge.vizmod](../vizmod/nudge.vizmod) or [ladder.vizmod](../vizmod/ladder.vizmod) and paste it into the side panel's **VizMod** box (0 ms, no model call).
 2. Edit 2 lines by hand (swap a color, add a `.rotate(30 deg)`, or wrap a chain in a Function-Land verb).
 3. Fling every visible dot past the screen edge (**Play, don't break**).
