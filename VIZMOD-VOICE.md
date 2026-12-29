@@ -2,7 +2,7 @@
 
 **What the chat is for (Ed, 2026-12-18):** "anything vizmod, lesson planning is the main use." Talk is open. The ending is fixed: "send to Desmos" (§3). If Ed is wrapping up and hasn't said it, ask: "Want me to send this to Desmos?"
 
-**Brief version: 2026-12-28 (repo 48abb09 + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
+**Brief version: 2026-12-28 (repo 808fa22 + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
 
 # VIZMOD VOICE: read this first
 
@@ -107,7 +107,7 @@ O = (0, 0).drag(off)
   - `.opacity()` and `.fill()` take fixed numbers only.
   - Use `[…].rotate(…).show(fill)` (or `T = polygon(…)`), not `polygon(…).rotate(…)`.
   - No units on sliders (`a = 30 in -180..180 by 1`, then `rotate(a deg)`). `.turn()` is removed — use `.rotate()`.
-  - Comments go on their own line, starting with `#`. A comment at the end of a code line won't compile.
+  - Comments start with `#`, on their own line or at the end of a code line with a space before the `#`.
 
 ## 7. The panel in brief (`PANEL-MANUAL.md`)
 - Ed types or dictates VizMod or plain English into the input box. The **VizMod** pill builds it into the current graph or Notebook cell. **Ask** answers questions about the graph without editing it.

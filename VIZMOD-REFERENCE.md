@@ -21,7 +21,7 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | `X.rotate(?)` / `X.scale(?)` / `arc(C, from=P, turn=?)` | Loose slider (`?`) auto-allocated anywhere a number goes |
 | `f(x) = x^2` | Function definition |
 | `q = p.R().T()` | Your own functions chain: what is before the dot is the first input, so this is `T(R(p))` |
-| `name = …` | A name can't be a helper the same line uses: `seg = segment(A, B)` is an error (try `seg1`) |
+| `name = …` | `seg`, `arrow`, `square`, `circle` and `grid` can't name what they make: `seg = seg(A, B)` is an error (try `seg1`) |
 
 ---
 
@@ -33,9 +33,9 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | `circle` | `circle()` | Unit circle at `(0,0)`, radius `1` |
 | | `circle(C, r)` / `circle(center=C, radius=r)` | Center `C`, radius `r` |
 | | `circle(C, through=P)` | Center `C`, passing through `P` |
-| `segment` | `segment(A, B)` | Segment between `A` and `B` |
-| | `segment(A, by=V)` | Segment from `A` to `A + V` (`up`, `down`, `left`, `right`, `dir(angle)` built in) |
-| `arrow` | `arrow(A, B)` / `arrow(v)` / `arrow(A, by=v)` | Vector arrow with a head (optional `head=0.35`); `arrow(v)` starts at `(0,0)` |
+| `segment` | `seg(A, B)` | Segment between `A` and `B` |
+| | `seg(A, by=V)` | Segment from `A` to `A + V` (`up`, `down`, `left`, `right`, `dir(angle)` built in) |
+| `arrow` | `arrow(A, B)` / `arrow(v)` / `arrow(A, by=v)` | Vector arrow. The head is 0.35 units on any arrow of length 1 or more, and smaller on shorter ones (change it with `head=0.5`); `arrow(v)` starts at `(0,0)` |
 | `line` | `line(A, B)` | Infinite line through `A` and `B` |
 | | `line(A, by=V)` | Infinite line through `A` in direction `V` |
 | `grid` | `grid()` / `grid(n)` / `grid(n, s)` | Transformable coordinate grid from `-n` to `n`, spacing `s` (default `10`, `1`) |
@@ -51,17 +51,20 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | `star` | `star(n, k)` / `star(n, k, L)` | Star `{n/k}` as a curve; `L` gives its corner list |
 | `regular` | `regular(n)` / `regular(n, L)` | Regular `n`-gon as a curve; `L` gives its corner list |
 | `graph` | `graph(f(x), a, b)` | Plot `f(x)` over `[a, b]` |
-| `on` | `on(segment(A, B))` | Draggable point constrained to a segment |
+| `on` | `on(seg(A, B))` | Draggable point constrained to a segment |
 | | `on(circle(C, r))` / `on(c1)` | Draggable point constrained to a circle |
 | | `on(graph(f(x), a, b))` / `on(f)` | Draggable point constrained to a curve |
 | `intersection` | `intersection(a, b)` | Crossing of two lines, circles, or line + circle |
 | | `intersection(a, b, near=P)` | Pick the crossing nearest to `P` |
-| `angle` | `angle(A, B, C)` | Directed angle at vertex `B` |
+| `angle` | `angle(A, B, C)` | Directed angle at vertex `B`, the short way: between -1/2 and 1/2 of a turn |
+| | `angle(v)` | Which way the arrow `v` points, in turns. It undoes `dir(turn)`, but forgets the length |
+| `v_2trVM` | `p = v_2trVM(v)` | The arrow `v` as `(turn, length)`: aim first, then how far. `(0,2)` gives `(.25,2)` |
+| `t_r2vVM` | `v = t_r2vVM(p)` | The way back. `t_r2vVM(v_2trVM(v))` is `v` again, for every `v`, even `(0,0)` |
 | `distance` | `distance(A, B)` | Euclidean distance |
 | `midpoint` | `midpoint(A, B)` | Midpoint of `A` and `B` |
 | `dot` | `dot(u, v)` | Dot product |
 
-### What circles and arcs look like in Desmos
+### What circles, arcs and segments look like in Desmos
 
 A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once around the circle. At `t = 0` it is on the right side, at `t = 0.25` it is at the top, and at `t = 1` it is back where it started.
 
@@ -71,13 +74,22 @@ A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once
 | `b = circle(A, 3)` | `b = c_ircleVMp(t, A, 3)` | The same walk, with center `A` and radius 3. The `p` means you pick the parameters |
 | `c = a.scale(2).shift(4, 0)` | `c = 2·a + (4,0)` | Take `a`, double it, move it 4 to the right |
 | `P = a(0.25)` | `P = a with t=0.25` | Stop the walk a quarter of the way around |
+| `s = seg(A, B)` | `s = s_egVM(t, A, B)` | Walk straight from `A` to `B` |
+| `l1 = line(A, B)` | `l1 = l_ineVM(t, A, B)` | A long line through both dots |
+| `v1 = arrow(A, B)` | `v1 = a_rrowVM(t, A, B)` | The shaft, then around the head. With `head=0.5` it is `a_rrowVMp(t, A, B, 0.5)` |
+| `q1 = square(2)` | `q1 = s_quareVM(t, 2)` | Around the square |
+| `S = star(5, 2)` | `S = p_olygonVM(t, 5, 2)` | Around the corners; `regular(5)` is `p_olygonVM(t, 5, 1)` |
+| `G = grid()` | `G = g_ridVM(t, 10, 1)` | The upright lines, then the flat ones |
+| `a1.show(sector)` | `s_ectorVM(t, C, A, t_urn)` | Out to `A`, around the arc, back to the center |
 | `a.show(fill)` | the same `a` row with its fill turned on | No extra row is added |
 
-**Math outside, helpers inside.** Your own rows stay in the open. Every helper that VizMod adds sits in the `VizMod` folder. The circle and arc helpers have `VM` in their names, so you can see they are ours. Older ones, like `r_otate`, don't have it yet. Open the folder and the first thing you see is a note: a link to the guide, then one plain sentence for each helper in the folder. When a new helper arrives, its sentence joins the end. If you edit the note, your words stay.
+**Math outside, helpers inside.** Your own rows stay in the open. Every helper that VizMod adds sits in the `VizMod` folder. Every new helper has `VM` in its name, so you can see it is ours and it never clashes with a name of yours. Older ones, like `r_otate`, don't have it. Open the folder and the first thing you see is a note: a link to the guide, then one plain sentence for each helper in the folder. When a new helper arrives, its sentence joins the end. If you edit the note, your words stay.
 
 **Stopping a walk inside another walk.** Desmos allows only one `with` in a row. If a line needs two, VizMod adds a small helper to the folder: `a_atVM(s) = a with t=s`. Read `a_atVM(0.25)` as "`a`, at a quarter of the way."
 
 **It works both ways.** You can change the row in Desmos by hand, and VizMod can read it back as a VizMod line. Older graphs that use two rows for a curve still open and keep their two rows.
+
+**Several points at once.** `a, b, c = [(0,1), (2,1), (3,1)].label()` writes three plain rows, `a=(0,1)`, `b=(2,1)` and `c=(3,1)`, each with its label. Any looks or steps at the end go to all of them. With nothing at the end, you can leave the brackets out: `a, b, c = (0,1), (2,1), (3,1)`.
 
 **An arc is a piece of the circle's walk.** `arc(.25)` goes a quarter of the way around and stops.
 
@@ -85,31 +97,32 @@ A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once
 |---|---|---|
 | just a quarter | `arc(.25)` | `a_rcVM(t, .25)` |
 | the other way, clockwise | `arc(-.25)` | `a_rcVM(t, -.25)` |
-| sitting at `A`, radius 3 | `arc(.25, center=A, radius=3)` | `a_rcVMp(t, A, 3, .25, 0)` |
-| start partway around | `arc(.25, start=.5)` | `a_rcVMp(t, (0,0), 1, .25, .5)` |
-| where it stops | `arc(start=.5, end=.75)` | `a_rcVMp(t, (0,0), 1, .75-.5, .5)` |
-| start at this dot | `arc(.25, start=B, center=A)` | `a_rcVMp(t, A, distance(A,B), .25, v_2tVM(B-A))` |
-| from this dot to that dot | `arc(from=a, to=b, center=c)` | `a_rcVMp(t, c, distance(c,a), v_2tVMp(c,a,b), v_2tVM(a-c))` |
+| sitting at `A`, radius 3 | `arc(.25, center=A, radius=3)` | `a_rcVMp(t, A, A+(3,0), .25)` |
+| start partway around | `arc(.25, start=.5)` | `a_rcVMp(t, (0,0), t_2vVM(.5), .25)` |
+| where it stops | `arc(start=.5, end=.75)` | `a_rcVMp(t, (0,0), t_2vVM(.5), .75-.5)` |
+| start at this dot | `arc(.25, start=B, center=A)` | `a_rcVMp(t, A, B, .25)` |
+| from this dot to that dot | `arc(from=a, to=b, center=c)` | `a_rcVMp(t, c, a, a_ngVMp(a,c,b,1))` |
+| the same two dots, clockwise | `arc(from=a, to=b, center=c, cw)` | `a_rcVMp(t, c, a, a_ngVMp(a,c,b,-1))` |
 
-There are only two arc helpers. `a_rcVM` is the short one. `a_rcVMp` takes everything, always in this order: `t`, center, radius, how far, where from. Desmos has no optional inputs, so there you type the last 0 yourself.
+There are only two arc helpers. `a_rcVM` is the short one. `a_rcVMp` takes everything, always in this order: `t`, center, start dot, how far. There is no radius to give: the start dot already sets the size.
 
-**Dots become turns.** `a_rcVMp` wants numbers, so small helpers go back and forth between arrows and turns:
+**How it moves.** `a_rcVMp(t,C,A,t_urn) = C + r_otate(A-C, t_urn·t)`. Take the arrow from the center `C` to the dot `A`, turn it, and put it back on `C`. No start dot in your line? VizMod makes one: `A+(3,0)` is 3 to the right of `A`, and `t_2vVM(.5)` is the dot half a turn around the circle of radius 1.
 
-| Helper | You give it | You get | Example |
-|---|---|---|---|
-| `v_2tVM(v)` | an arrow | the turn it points at, from 0 up to 1 | `v_2tVM((0,1))` is `.25` |
-| `v_2tVMp(C,A,B)` | a center and two dots | the turn around `C` from `A` to `B`, counterclockwise | `v_2tVMp((0,0),(1,0),(0,1))` is `.25` |
-| `t_2vVM(k)` | a turn | the arrow of length 1 that points that way | `t_2vVM(.25)` is `(0,1)` |
+**How far, from dot to dot.** `a_ngVMp(a,c,b,s)` is the angle at `c` from `a` to `b`, in turns, going the way you pick: `s=1` is counterclockwise and `s=-1` is clockwise. Say `b` is a quarter turn counterclockwise from `a`. Then `1` gives `.25`, and `-1` gives `-.75`, the long way around. In your line, put `cw` anywhere inside `arc( )`; leave it out for counterclockwise.
 
-Now the long row reads left to right: center `c`; radius, the distance from `c` to `a`; how far, the turn from `a` to `b`; where from, the turn of the arrow `a-c`.
+Inside, `a_ngVMp(A,B,C,s) = s·mod(s·a_ng(A,B,C), 1)`. Plain `a_ng` gives the short way, between `-.5` and `.5`. The answer here is always between -1 and 1 and never reaches them, so an arc from dot to dot is never a full circle. For that, write `circle(c, distance(c,a))`.
 
-**How `v_2tVM` finds the turn.** It asks how well the arrow lines up with (1,0). That is `v.x` divided by the arrow's length: `1` means the same way, `0` means straight up or down, and `-1` means the opposite way. `arccos` changes that number into a turn. Arrows above and below the x-axis can have the same alignment, so if the arrow points down, it takes the long way around instead. Straight up is `.25` and straight down is `.75`. An arrow with no length gets `0`, so the helper is never undefined.
+**Where it stops.** Straight out from `c` toward `b`. That spot is `b` itself when `a` and `b` are equally far from `c`.
 
-**When `b` passes `a`.** The arc always goes counterclockwise, so as `b` slides past `a`, the arc jumps from nothing to almost a full circle. That is the long way around, not a mistake.
+**How `a_ng` finds the angle.** It is a dot product. Two arrows start at `B`: `u` points to `A` and `v` points to `C`, both resized to length 1. Then `u·v` says how well they line up: `1` is the same way, `0` is a right angle, and `-1` is the opposite way. `arccos` changes that number into an angle. The determinant `d_et2(u,v)` gives the sign: negative means `C` is clockwise from `A`. The answer is never undefined: if two of the dots touch, the angle is 0.
+
+**When `b` passes `a`.** The arc keeps the direction you picked, so as `b` slides past `a`, the arc jumps from nothing to almost a full circle. That is the long way around, not a mistake.
 
 An input that `circle` or `arc` doesn't know, like `centre=A`, is an error, so you never get the wrong picture without a message.
 
-Segments and the other curves still use two rows for now, and pie slices (`.show(sector)`) are still drawn as polygons.
+**A segment is a straight walk.** `s = seg(a, b)` writes `s = s_egVM(t,a,b)`, and `s_egVM(t,A,B) = A + t·(B-A)`: start at `A` and go `t` of the way along the arrow to `B`. So `s(.25)` is the dot a quarter of the way. A dot you can drag, `p = on(s)`, keeps a longer `(…, …)` row, because Desmos drags nothing else.
+
+**Each shape is one helper.** `a_rrowVM`, `l_ineVM`, `s_quareVM` and `g_ridVM` need no other helpers: the math is inside their own row. `.show(fill)` switches on Desmos's own fill on the shape's row. `graph(…)` still uses two rows.
 
 ---
 
@@ -176,5 +189,5 @@ Transform dots make new shapes; look dots style the thing in place.
 | `folder("name", all())` / `folder("name", [A, B])` | Group expressions into a collapsed folder |
 | `undo()` / `reset()` | Undo last step / reset sliders |
 | `// sliders: auto` / `// sliders: ask` | Auto-create `= 1` sliders for unknown names vs. 1-tap `Add slider` chips |
-| `# note` | Private thought (stripped before compiler/LLM) |
+| `# note` | Your own note, on its own line or at the end of a line: `seg(A, B)  # from A to B`. Leave a space before the `#`. VizMod and the model never see it |
 | `// hint` | Hint passed to the LLM |

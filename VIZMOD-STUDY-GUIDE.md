@@ -26,21 +26,22 @@ A 5-minute field guide to reading, writing, and polishing **VizMod** (compiled i
 a = 1.2 in 0..2 by 0.01     # slider with value, bounds, step
 time = 0..10                # slider starting at 0
 a, b = 3, 2                 # multiple definitions on one line
+p, q = [(0, 1), (2, 1)].label()  # each name gets its own point; looks go to all of them
 P = (a, b)                  # point; it stays put unless you add .drag(xy), .drag(x) or .drag(y)
 S = [A, B, C, D]            # point list
 b1..b4 = S                  # unpack corners out of a list
 f(x) = x^2                  # regular Desmos function
 ```
-*Tip:* Anywhere a number fits, `?` auto-creates a loose slider (e.g. `S.rotate(?)`). A name cannot match a helper used on the same line (`seg = segment(A, B)` is an error; use `seg1`).
+*Tip:* Anywhere a number fits, `?` auto-creates a loose slider (e.g. `S.rotate(?)`). `seg`, `arrow`, `square`, `circle` and `grid` can't name what they make (`seg = seg(A, B)` is an error; use `seg1`).
 
 ### B. Shapes & Constructions
 ```text
-segment(A, B)               # piece from A to B (or segment(A, by=3*dir(30 deg)))
+seg(A, B)                   # piece from A to B (or seg(A, by=3*dir(30 deg)))
 arrow(v)                    # vector arrow from (0,0) to v; also arrow(A, B), arrow(A, by=v)
 line(A, B)                  # endless line (also line(A, by=V))
 circle(C, 2)                # center + radius (or circle(C, through=P), or circle())
 arc(.25)                    # quarter of the unit circle; add center=A, radius=3
-arc(from=a, to=b, center=c) # dot to dot, counterclockwise
+arc(from=a, to=b, center=c) # dot to dot, counterclockwise; add cw for clockwise
 square(2)                   # square from (0,0) as a curve; square(2, L) gives corner list
 polygon(A, B, C)            # filled polygon (or polygon(S), star(5, 2), regular(6))
 grid(5)                     # transformable grid -5..5 (grid(n, step))
@@ -50,13 +51,15 @@ Built-in directions: `up`, `down`, `left`, `right`, `dir(30 deg)`.
 
 ### C. Connect, Measure & Piecewise
 ```text
-p = on(segment(A, B))       # bead constrained to slide on a segment, circle, or curve
+p = on(seg(A, B))           # bead constrained to slide on a segment, circle, or curve
 X = intersection(l1, l2)    # crossing (add near=P when two crossings exist)
 d = dist(A, B)              # distance (or distance(A, B)); len(v) for vector length
-M = mid(A, B)               # midpoint (or midpoint(A, B)); lerp(A, B, t) for blend
+M = mid(A, B)               # midpoint (or midpoint(A, B)); any other spot: s = seg(A, B), then s(.25)
 unit(v), perp(v)            # unit vector (safe at 0), 90° CCW perpendicular
 dot(u, v), det(u, v)        # dot product, 2D determinant (signed area)
 ang = angle(A, B, C)        # signed angle at B in turns (or angle(v) for a vector)
+p = v_2trVM(v)              # arrow -> (turn, length): aim first, then how far
+v = t_r2vVM(p)              # and back again
 when(x > 0, x, 0)           # piecewise (supports <, <=, >, >=, == and chains)
 ifUndef(expr, 0)            # safe scalar fallback when undefined or ±∞
 ```
@@ -108,7 +111,7 @@ remove(X)
 
 ## 3. Real Examples to Study (Easiest → Deepest)
 
-1. **[ladder.vizmod](../vizmod/ladder.vizmod)** *(25 lines)* — Sliders, `drag(x)`, `segment`, `midpoint`, hidden reveal `circle`.
+1. **[ladder.vizmod](../vizmod/ladder.vizmod)** *(25 lines)* — Sliders, `drag(x)`, `seg`, `midpoint`, hidden reveal `circle`.
 2. **[why-matrices.vizmod](../vizmod/why-matrices.vizmod)** *(~55 lines)* — Preset buttons (`onClick`), live basis vectors, matrix intuition.
 3. **[nudge.vizmod](../vizmod/nudge.vizmod)** *(3 graphs)* — Coordinate-search nudge game with `shift`, `onClick` Step button, path trail, and math-first / styling-second layout.
 4. **[pythagoras.vizmod](../vizmod/pythagoras.vizmod)** — Multi-beat geometric proof using reusable Function-Land verbs and `.show(fill)`.
