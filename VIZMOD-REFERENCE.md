@@ -73,7 +73,7 @@ A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once
 | `P = a(0.25)` | `P = a with t=0.25` | Stop the walk a quarter of the way around |
 | `a.show(fill)` | the same `a` row with its fill turned on | No extra row is added |
 
-**Math outside, helpers inside.** Your own rows stay in the open. Every helper that VizMod adds sits in the `VizMod` folder. The circle and arc helpers have `VM` in their names, so you can see they are ours. Older ones, like `r_otate`, don't have it yet. The folder's title is a note to the reader: a link to the guide, then one plain sentence for each helper in the folder. When a new helper arrives, its sentence joins the end. If you edit the note, your words stay.
+**Math outside, helpers inside.** Your own rows stay in the open. Every helper that VizMod adds sits in the `VizMod` folder. The circle and arc helpers have `VM` in their names, so you can see they are ours. Older ones, like `r_otate`, don't have it yet. Open the folder and the first thing you see is a note: a link to the guide, then one plain sentence for each helper in the folder. When a new helper arrives, its sentence joins the end. If you edit the note, your words stay.
 
 **Stopping a walk inside another walk.** Desmos allows only one `with` in a row. If a line needs two, VizMod adds a small helper to the folder: `a_atVM(s) = a with t=s`. Read `a_atVM(0.25)` as "`a`, at a quarter of the way."
 
@@ -89,18 +89,23 @@ A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once
 | start partway around | `arc(.25, start=.5)` | `a_rcVMp(t, (0,0), 1, .25, .5)` |
 | where it stops | `arc(start=.5, end=.75)` | `a_rcVMp(t, (0,0), 1, .75-.5, .5)` |
 | start at this dot | `arc(.25, start=B, center=A)` | `a_rcVMp(t, A, distance(A,B), .25, v_2tVM(B-A))` |
-| from this dot to that dot | `arc(from=a, to=b, center=c)` | `a_rcVMp(t, c, distance(c,a), mod(v_2tVM(b-c)-v_2tVM(a-c),1), v_2tVM(a-c))` |
+| from this dot to that dot | `arc(from=a, to=b, center=c)` | `a_rcVMp(t, c, distance(c,a), v_2tVMp(c,a,b), v_2tVM(a-c))` |
 
 There are only two arc helpers. `a_rcVM` is the short one. `a_rcVMp` takes everything, always in this order: `t`, center, radius, how far, where from. Desmos has no optional inputs, so there you type the last 0 yourself.
 
-**Dots become turns.** `a_rcVMp` wants numbers, so two small helpers go back and forth between arrows and turns:
+**Dots become turns.** `a_rcVMp` wants numbers, so small helpers go back and forth between arrows and turns:
 
 | Helper | You give it | You get | Example |
 |---|---|---|---|
 | `v_2tVM(v)` | an arrow | the turn it points at, from 0 up to 1 | `v_2tVM((0,1))` is `.25` |
+| `v_2tVMp(C,A,B)` | a center and two dots | the turn around `C` from `A` to `B`, counterclockwise | `v_2tVMp((0,0),(1,0),(0,1))` is `.25` |
 | `t_2vVM(k)` | a turn | the arrow of length 1 that points that way | `t_2vVM(.25)` is `(0,1)` |
 
-Now the long row reads left to right: center `c`; radius, the distance from `c` to `a`; how far, the end minus the start; where from, the turn of the arrow `a-c`. The `mod(…,1)` keeps "how far" between 0 and 1, so the arc goes counterclockwise.
+Now the long row reads left to right: center `c`; radius, the distance from `c` to `a`; how far, the turn from `a` to `b`; where from, the turn of the arrow `a-c`.
+
+**How `v_2tVM` finds the turn.** It asks how well the arrow lines up with (1,0). That is `v.x` divided by the arrow's length: `1` means the same way, `0` means straight up or down, and `-1` means the opposite way. `arccos` changes that number into a turn. Arrows above and below the x-axis can have the same alignment, so if the arrow points down, it takes the long way around instead. Straight up is `.25` and straight down is `.75`. An arrow with no length gets `0`, so the helper is never undefined.
+
+**When `b` passes `a`.** The arc always goes counterclockwise, so as `b` slides past `a`, the arc jumps from nothing to almost a full circle. That is the long way around, not a mistake.
 
 An input that `circle` or `arc` doesn't know, like `centre=A`, is an error, so you never get the wrong picture without a message.
 
@@ -149,7 +154,7 @@ Transform dots make new shapes; look dots style the thing in place.
 | `.width` | `X.width(2.5)` | Line width |
 | `.size` | `P.size(12)` | Point size |
 | `.fill` | `X.fill(0.2)` | Fill opacity of polygons and regions, 0 to 1 |
-| `.drag` | `P.drag(x \| y \| xy \| off)` | Set native Desmos `dragMode` (zero injected sliders) |
+| `.drag` | `P.drag(x \| y \| xy \| off)` | Let a point be dragged, or lock it. A new point like `A = (1, 0)` or `P = (a, b)` is locked until you ask; `on(…)` drags already. A dot that is already in the graph keeps the drag it has. Sets Desmos's own `dragMode`; adds no sliders |
 | `.label` | `X.label()` | Show name label |
 | | `X.label("text")` | Custom text label (combinable with orientation & size) |
 | | `X.label(value)` / `X.label(value, deg, round=1)` | Show live value (combinable with orientation & size) |

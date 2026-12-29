@@ -15,7 +15,7 @@ A 5-minute field guide to reading, writing, and polishing **VizMod** (compiled i
 ### Three Style Rules (Ed, Dec 2026)
 1. **Math first, styling second:** Put pure definitions, sliders, shapes, and Function-Land verbs in the top block; put `.color()`, `.size()`, `.label()`, `.drag()`, `.hide()`, `.show(fill)` in a styling block below.
 2. **Verbs over raw expansions:** Use `arc`, `rotate`, `shift`, `scale`, `dir` instead of raw `cos`/`sin`. Wrap any repeated chain into a named verb (`place(p) = p.rotate(...).shift(Q)`) and dot-call `.place()`.
-3. **Play, don't break:** Every draggable dot rides a bounded slider or an `on(...)` path; every other dot is `.drag(off)` or hidden.
+3. **Play, don't break:** Every draggable dot rides a bounded slider or an `on(...)` path. A new point is locked until you write `.drag(…)`; a dot from an older graph may still need `.drag(off)`.
 
 ---
 
@@ -26,7 +26,7 @@ A 5-minute field guide to reading, writing, and polishing **VizMod** (compiled i
 a = 1.2 in 0..2 by 0.01     # slider with value, bounds, step
 time = 0..10                # slider starting at 0
 a, b = 3, 2                 # multiple definitions on one line
-P = (a, b)                  # point (auto-draggable if made of sliders/numbers)
+P = (a, b)                  # point; it stays put unless you add .drag(xy), .drag(x) or .drag(y)
 S = [A, B, C, D]            # point list
 b1..b4 = S                  # unpack corners out of a list
 f(x) = x^2                  # regular Desmos function
