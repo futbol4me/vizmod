@@ -2,7 +2,7 @@
 
 **What the chat is for (Ed, 2026-12-18):** "anything vizmod, lesson planning is the main use." Talk is open. The ending is fixed: "send to Desmos" (§3). If Ed is wrapping up and hasn't said it, ask: "Want me to send this to Desmos?"
 
-**Brief version: 2026-12-27 (repo 27bb55c).** If Ed says there's a newer one, ask him to refresh your copy before you work.
+**Brief version: 2026-12-28 (repo 48abb09 + working changes).** If Ed says there's a newer one, ask him to refresh your copy before you work.
 
 # VIZMOD VOICE: read this first
 

@@ -39,7 +39,8 @@ segment(A, B)               # piece from A to B (or segment(A, by=3*dir(30 deg))
 arrow(v)                    # vector arrow from (0,0) to v; also arrow(A, B), arrow(A, by=v)
 line(A, B)                  # endless line (also line(A, by=V))
 circle(C, 2)                # center + radius (or circle(C, through=P), or circle())
-arc(C, from=P, to=Q)        # CCW arc (add , cw or turn=1/4)
+arc(.25)                    # quarter of the unit circle; add center=A, radius=3
+arc(from=a, to=b, center=c) # dot to dot, counterclockwise
 square(2)                   # square from (0,0) as a curve; square(2, L) gives corner list
 polygon(A, B, C)            # filled polygon (or polygon(S), star(5, 2), regular(6))
 grid(5)                     # transformable grid -5..5 (grid(n, step))

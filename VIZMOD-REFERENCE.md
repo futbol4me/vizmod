@@ -31,7 +31,7 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 |---|---|---|
 | `square` | `square(side)` / `square(side, L)` | A square from (0,0), drawn as a curve. A last argument `L` gives the corner list `[(0,0),(1,0),(1,1),(0,1)]`; `L` is reserved |
 | `circle` | `circle()` | Unit circle at `(0,0)`, radius `1` |
-| | `circle(C, r)` | Center `C`, radius `r` |
+| | `circle(C, r)` / `circle(center=C, radius=r)` | Center `C`, radius `r` |
 | | `circle(C, through=P)` | Center `C`, passing through `P` |
 | `segment` | `segment(A, B)` | Segment between `A` and `B` |
 | | `segment(A, by=V)` | Segment from `A` to `A + V` (`up`, `down`, `left`, `right`, `dir(angle)` built in) |
@@ -39,9 +39,12 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | `line` | `line(A, B)` | Infinite line through `A` and `B` |
 | | `line(A, by=V)` | Infinite line through `A` in direction `V` |
 | `grid` | `grid()` / `grid(n)` / `grid(n, s)` | Transformable coordinate grid from `-n` to `n`, spacing `s` (default `10`, `1`) |
-| `arc` | `arc(C, from=P, to=Q)` | Counterclockwise arc centered at `C` from `P` to ray `CQ` |
-| | `arc(C, from=P, to=Q, cw)` | Clockwise arc |
-| | `arc(C, from=P, turn=a)` | Arc with signed turn `a` (or `turn=?`, `30 deg`) |
+| `arc` | `arc(.25)` | A quarter of the unit circle, from its right side; `arc(-.25)` goes clockwise |
+| | `arc(.25, center=C, radius=3)` | Pick the center and the size |
+| | `arc(.25, start=.5)` / `arc(start=.5, end=.75)` | Start partway around; say how far, or say where it stops |
+| | `arc(.25, start=A, center=C)` | Start at the dot `A` and turn around `C`; the dot sets the radius |
+| | `arc(from=A, to=B, center=C)` | From dot to dot, counterclockwise; it stops in line with `B`. Short: `arc(C, from=A, to=B)` |
+| | `arc(C, from=A, to=B, cw)` | The same, clockwise |
 | `polygon` | `polygon(A, B, C, ...)` | Filled polygon from 3+ points |
 | | `polygon([A, B, C])` / `polygon(S)` | Filled polygon from a point list |
 | | `polygon(n, k)` | Old spelling of `star(n, k)` (still compiles, with a note) |
@@ -57,6 +60,51 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | `distance` | `distance(A, B)` | Euclidean distance |
 | `midpoint` | `midpoint(A, B)` | Midpoint of `A` and `B` |
 | `dot` | `dot(u, v)` | Dot product |
+
+### What circles and arcs look like in Desmos
+
+A circle is a **walk**. The number `t` goes from 0 to 1, and the point goes once around the circle. At `t = 0` it is on the right side, at `t = 0.25` it is at the top, and at `t = 1` it is back where it started.
+
+| You write | The Desmos row | How to read it |
+|---|---|---|
+| `a = circle()` | `a = c_ircleVM(t)` | One walk around the circle of radius 1 centered at (0,0) |
+| `b = circle(A, 3)` | `b = c_ircleVMp(t, A, 3)` | The same walk, with center `A` and radius 3. The `p` means you pick the parameters |
+| `c = a.scale(2).shift(4, 0)` | `c = 2·a + (4,0)` | Take `a`, double it, move it 4 to the right |
+| `P = a(0.25)` | `P = a with t=0.25` | Stop the walk a quarter of the way around |
+| `a.show(fill)` | the same `a` row with its fill turned on | No extra row is added |
+
+**Math outside, helpers inside.** Your own rows stay in the open. Every helper that VizMod adds sits in the `VizMod` folder. The circle and arc helpers have `VM` in their names, so you can see they are ours. Older ones, like `r_otate`, don't have it yet. The folder's title is a note to the reader: a link to the guide, then one plain sentence for each helper in the folder. When a new helper arrives, its sentence joins the end. If you edit the note, your words stay.
+
+**Stopping a walk inside another walk.** Desmos allows only one `with` in a row. If a line needs two, VizMod adds a small helper to the folder: `a_atVM(s) = a with t=s`. Read `a_atVM(0.25)` as "`a`, at a quarter of the way."
+
+**It works both ways.** You can change the row in Desmos by hand, and VizMod can read it back as a VizMod line. Older graphs that use two rows for a curve still open and keep their two rows.
+
+**An arc is a piece of the circle's walk.** `arc(.25)` goes a quarter of the way around and stops.
+
+| You're thinking | You write | The Desmos row |
+|---|---|---|
+| just a quarter | `arc(.25)` | `a_rcVM(t, .25)` |
+| the other way, clockwise | `arc(-.25)` | `a_rcVM(t, -.25)` |
+| sitting at `A`, radius 3 | `arc(.25, center=A, radius=3)` | `a_rcVMp(t, A, 3, .25, 0)` |
+| start partway around | `arc(.25, start=.5)` | `a_rcVMp(t, (0,0), 1, .25, .5)` |
+| where it stops | `arc(start=.5, end=.75)` | `a_rcVMp(t, (0,0), 1, .75-.5, .5)` |
+| start at this dot | `arc(.25, start=B, center=A)` | `a_rcVMp(t, A, distance(A,B), .25, v_2tVM(B-A))` |
+| from this dot to that dot | `arc(from=a, to=b, center=c)` | `a_rcVMp(t, c, distance(c,a), mod(v_2tVM(b-c)-v_2tVM(a-c),1), v_2tVM(a-c))` |
+
+There are only two arc helpers. `a_rcVM` is the short one. `a_rcVMp` takes everything, always in this order: `t`, center, radius, how far, where from. Desmos has no optional inputs, so there you type the last 0 yourself.
+
+**Dots become turns.** `a_rcVMp` wants numbers, so two small helpers go back and forth between arrows and turns:
+
+| Helper | You give it | You get | Example |
+|---|---|---|---|
+| `v_2tVM(v)` | an arrow | the turn it points at, from 0 up to 1 | `v_2tVM((0,1))` is `.25` |
+| `t_2vVM(k)` | a turn | the arrow of length 1 that points that way | `t_2vVM(.25)` is `(0,1)` |
+
+Now the long row reads left to right: center `c`; radius, the distance from `c` to `a`; how far, the end minus the start; where from, the turn of the arrow `a-c`. The `mod(…,1)` keeps "how far" between 0 and 1, so the arc goes counterclockwise.
+
+An input that `circle` or `arc` doesn't know, like `centre=A`, is an error, so you never get the wrong picture without a message.
+
+Segments and the other curves still use two rows for now, and pie slices (`.show(sector)`) are still drawn as polygons.
 
 ---
 
