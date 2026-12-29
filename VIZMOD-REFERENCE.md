@@ -35,7 +35,7 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | | `circle(C, through=P)` | Center `C`, passing through `P` |
 | `segment` | `seg(A, B)` | Segment between `A` and `B` |
 | | `seg(A, by=V)` | Segment from `A` to `A + V` (`up`, `down`, `left`, `right`, `dir(angle)` built in) |
-| `arrow` | `arrow(A, B)` / `arrow(v)` / `arrow(A, by=v)` | Vector arrow. The head is 0.35 units on any arrow of length 1 or more, and smaller on shorter ones (change it with `head=0.5`); `arrow(v)` starts at `(0,0)` |
+| `arrow` | `arrow(A, B)` / `arrow(v)` / `arrow(A, by=v)` | Vector arrow. The head is solid and 0.3 units on any arrow of length 1 or more, smaller on shorter ones (change it with `head=0.5`). `a.show(outline)` makes it hollow and `a.opacity(0.3)` fades head and shaft together; `arrow(v)` starts at `(0,0)` |
 | `line` | `line(A, B)` | Infinite line through `A` and `B` |
 | | `line(A, by=V)` | Infinite line through `A` in direction `V` |
 | `grid` | `grid()` / `grid(n)` / `grid(n, s)` | Transformable coordinate grid from `-n` to `n`, spacing `s` (default `10`, `1`) |
@@ -50,10 +50,12 @@ Every form below compiles directly in **0 ms** via `tryDirectCorePlan` / `compil
 | | `polygon(n, k)` | Old spelling of `star(n, k)` (still compiles, with a note) |
 | `star` | `star(n, k)` / `star(n, k, L)` | Star `{n/k}` as a curve; `L` gives its corner list |
 | `regular` | `regular(n)` / `regular(n, L)` | Regular `n`-gon as a curve; `L` gives its corner list |
-| `graph` | `graph(f(x), a, b)` | Plot `f(x)` over `[a, b]` |
+| `graph` | `graph(f(x), a, b)` | Plot `f(x)` over `[a, b]`. Named, it is a curve like any other: `g(.5)` is the dot halfway along, `g.shift(v)` a moved copy |
 | `on` | `on(seg(A, B))` | Draggable point constrained to a segment |
 | | `on(circle(C, r))` / `on(c1)` | Draggable point constrained to a circle |
-| | `on(graph(f(x), a, b))` / `on(f)` | Draggable point constrained to a curve |
+| | `on(b)` with `b = circle().scale(2, 1)` | Draggable point on a moved copy of any curve; also in place, `on(circle().scale(2, 1))` |
+| | `on(graph(f(x), a, b))` / `on(g)` / `on(f)` | Draggable point on a graph, or along a whole function `f` |
+| | `on(F)` with `F(t) = (t, t^2)` | Draggable point on a curve you wrote yourself, as far as its `t` goes |
 | `intersection` | `intersection(a, b)` | Crossing of two lines, circles, or line + circle |
 | | `intersection(a, b, near=P)` | Pick the crossing nearest to `P` |
 | `angle` | `angle(A, B, C)` | Directed angle at vertex `B`, the short way: between -1/2 and 1/2 of a turn |
@@ -122,7 +124,9 @@ An input that `circle` or `arc` doesn't know, like `centre=A`, is an error, so y
 
 **A segment is a straight walk.** `s = seg(a, b)` writes `s = s_egVM(t,a,b)`, and `s_egVM(t,A,B) = A + t·(B-A)`: start at `A` and go `t` of the way along the arrow to `B`. So `s(.25)` is the dot a quarter of the way. A dot you can drag, `p = on(s)`, keeps a longer `(…, …)` row, because Desmos drags nothing else.
 
-**Each shape is one helper.** `a_rrowVM`, `l_ineVM`, `s_quareVM` and `g_ridVM` need no other helpers: the math is inside their own row. `.show(fill)` switches on Desmos's own fill on the shape's row. `graph(…)` still uses two rows.
+**A dot on an arc says arc too.** `p = on(arc(.25))` writes a slider `u_1` and `p = (a_rcVM(u_1,.25).x, a_rcVM(u_1,.25).y)`: the arc's walk, stopped at `u_1`. It is written as `(…, …)` so you can drag it. A dot on a moved copy works the same way: with `b = circle().scale(2, 1)`, `p = on(b)` writes `p = ((b with t=u_1).x, (b with t=u_1).y)`.
+
+**Each shape is one helper.** `a_rrowVM`, `l_ineVM`, `s_quareVM` and `g_ridVM` need no other helpers: the math is inside their own row. `.show(fill)` switches on Desmos's own fill on the shape's row. `g = graph(f(x), a, b)` is one row with no helper: `g = (x, f(x)) with x = a + (b-a)·t`.
 
 ---
 
@@ -163,7 +167,7 @@ Transform dots make new shapes; look dots style the thing in place.
 | `.color` | `X.color(blue)` / `X.color("#hex")` | Set color |
 | `.style` | `X.style(solid \| dashed \| dotted)` | Set line style |
 | | `P.style(point \| open \| cross)` | Set point style |
-| `.opacity` | `X.opacity(0.3)` | Line and point opacity, 0 to 1 |
+| `.opacity` | `X.opacity(0.3)` | Line and point opacity, 0 to 1. A filled shape's fill fades with it, unless `.fill(…)` gave the fill its own number |
 | `.width` | `X.width(2.5)` | Line width |
 | `.size` | `P.size(12)` | Point size |
 | `.fill` | `X.fill(0.2)` | Fill opacity of polygons and regions, 0 to 1 |

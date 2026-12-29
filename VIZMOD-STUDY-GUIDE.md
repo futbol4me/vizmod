@@ -37,7 +37,7 @@ f(x) = x^2                  # regular Desmos function
 ### B. Shapes & Constructions
 ```text
 seg(A, B)                   # piece from A to B (or seg(A, by=3*dir(30 deg)))
-arrow(v)                    # vector arrow from (0,0) to v; also arrow(A, B), arrow(A, by=v)
+arrow(v)                    # vector arrow from (0,0) to v, solid head; also arrow(A, B), arrow(A, by=v)
 line(A, B)                  # endless line (also line(A, by=V))
 circle(C, 2)                # center + radius (or circle(C, through=P), or circle())
 arc(.25)                    # quarter of the unit circle; add center=A, radius=3
@@ -45,13 +45,13 @@ arc(from=a, to=b, center=c) # dot to dot, counterclockwise; add cw for clockwise
 square(2)                   # square from (0,0) as a curve; square(2, L) gives corner list
 polygon(A, B, C)            # filled polygon (or polygon(S), star(5, 2), regular(6))
 grid(5)                     # transformable grid -5..5 (grid(n, step))
-graph(f(x), -6, 6)          # transformable curve
+g = graph(f(x), -6, 6)      # a curve: g(.5), g.shift(v), on(g)
 ```
 Built-in directions: `up`, `down`, `left`, `right`, `dir(30 deg)`.
 
 ### C. Connect, Measure & Piecewise
 ```text
-p = on(seg(A, B))           # bead constrained to slide on a segment, circle, or curve
+p = on(seg(A, B))           # bead that slides on a segment, circle, arc, curve, or a moved copy of one
 X = intersection(l1, l2)    # crossing (add near=P when two crossings exist)
 d = dist(A, B)              # distance (or distance(A, B)); len(v) for vector length
 M = mid(A, B)               # midpoint (or midpoint(A, B)); any other spot: s = seg(A, B), then s(.25)
@@ -90,9 +90,9 @@ P.color("#334155")          # named color or hex
 P.size(14)                  # point size
 L.width(3)                  # line width (number only)
 L.style(dashed)             # solid | dashed | dotted (points: point | open | cross)
-L.opacity(0.4)              # 0..1 (number only)
+L.opacity(0.4)              # 0..1 (number only); a shape's fill fades too
 S.show(fill)                # fill | outline | dots | sector (sector takes radius=r)
-S.fill(0.2)                 # fill opacity (0..1)
+S.fill(0.2)                 # fill opacity on its own (0..1)
 P.label("(${P.x}, ${P.y})", above, large)   # live ${...} values, text, or value
 P.onClick(S = S + n)        # clickable Desmos action (or P.onClick(reset(sliders)))
 [A, B, C].hide().drag(off)  # chained batch look on a list
